@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="nl" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paasquiz Groep 7</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    @keyframes floatEgg1 { 0%,100%{ transform: translateY(0) rotate(0deg); } 50%{ transform: translateY(-18px) rotate(8deg); } }
+    @keyframes floatEgg2 { 0%,100%{ transform: translateY(0) rotate(0deg); } 50%{ transform: translateY(-14px) rotate(-6deg); } }
+    @keyframes floatEgg3 { 0%,100%{ transform: translateY(0) rotate(0deg); } 50%{ transform: translateY(-22px) rotate(5deg); } }
+    @keyframes bounceIn { 0%{ transform: scale(0.3); opacity:0; } 50%{ transform: scale(1.08); } 100%{ transform: scale(1); opacity:1; } }
+    @keyframes slideUp { 0%{ transform: translateY(40px); opacity:0; } 100%{ transform: translateY(0); opacity:1; } }
+    @keyframes popIn { 0%{ transform: scale(0); } 60%{ transform: scale(1.15); } 100%{ transform: scale(1); } }
+    @keyframes confettiFall { 0%{ transform: translateY(-10px) rotate(0deg); opacity:1; } 100%{ transform: translateY(100px) rotate(720deg); opacity:0; } }
+    @keyframes pulse { 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.06); } }
+
+    .float-egg-1 { animation: floatEgg1 4s ease-in-out infinite; }
+    .float-egg-2 { animation: floatEgg2 5s ease-in-out infinite; }
+    .float-egg-3 { animation: floatEgg3 3.5s ease-in-out infinite; }
+    .bounce-in { animation: bounceIn 0.6s cubic-bezier(0.68,-0.55,0.27,1.55) forwards; }
+    .slide-up { animation: slideUp 0.5s ease-out forwards; }
+    .pop-in { animation: popIn 0.4s cubic-bezier(0.68,-0.55,0.27,1.55) forwards; }
+    .pulse-anim { animation: pulse 2s ease-in-out infinite; }
+
+    .option-btn {
+      transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .option-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+    .option-btn:active { transform: translateY(0) scale(0.98); }
+    .option-btn.correct { background: linear-gradient(135deg, #22c55e, #16a34a) !important; color: white !important; border-color: #15803d !important; }
+    .option-btn.wrong { background: linear-gradient(135deg, #ef4444, #dc2626) !important; color: white !important; border-color: #b91c1c !important; }
+
+    .score-bar { transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+    .question-img-container {
+      width: 220px;
+      height: 160px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid rgba(255,255,255,0.5);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .question-img-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .glass-card {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+</head>
+<body class="h-full" style="font-family: 'Nunito', sans-serif;">
+  <div id="app" class="h-full w-full overflow-auto" style="background: linear-gradient(160deg, #fef9c3 0%, #fbcfe8 35%, #c4b5fd 70%, #93c5fd 100%);">
+   
+   <!-- Floating decoraties -->
+   <div style="position:fixed;top:5%;left:4%;font-size:3rem;pointer-events:none;z-index:0;" class="float-egg-1">🥚</div>
+   <div style="position:fixed;top:12%;right:6%;font-size:2.5rem;pointer-events:none;z-index:0;" class="float-egg-2">🐣</div>
+   <div style="position:fixed;bottom:10%;left:8%;font-size:2.8rem;pointer-events:none;z-index:0;" class="float-egg-3">🌷</div>
+   <div style="position:fixed;bottom:15%;right:5%;font-size:3rem;pointer-events:none;z-index:0;" class="float-egg-1">🐰</div>
+   <div style="position:fixed;top:45%;left:2%;font-size:2rem;pointer-events:none;z-index:0;" class="float-egg-2">🌼</div>
+   <div style="position:fixed;top:35%;right:3%;font-size:2.2rem;pointer-events:none;z-index:0;" class="float-egg-3">🦋</div>
+   
+   <!-- TITLE SCREEN -->
+   <div id="screen-title" class="h-full w-full flex flex-col items-center justify-center p-6 relative" style="z-index:1;">
+    <div class="bounce-in text-center">
+     <div style="font-size:5rem;margin-bottom:0.5rem;">🐰🥚🌷</div>
+     <h1 id="main-title" style="font-family:'Fredoka',sans-serif;font-size:4rem;font-weight:700;line-height:1.1;" class="gradient-text mb-3">Paasquiz Groep 7</h1>
+     <p style="font-size:1.3rem;color:#7c3aed;font-weight:600;" class="mb-8">Klassikale quizzing - Samen oefenen! 🐣</p>
+    </div>
+    <div class="slide-up glass-card rounded-3xl p-8 max-w-md w-full text-center" style="animation-delay:0.3s;">
+     <div class="mb-6 text-lg" style="color:#6b7280;line-height:1.6;">
+      <p>📋 <strong>18 leuke vragen</strong> over Pasen</p>
+      <p>👥 Beantwoord samen in de klas</p>
+      <p>📊 Zien wie het weet!</p>
+     </div>
+     <button id="btn-start" onclick="startQuiz()" class="w-full py-4 rounded-2xl font-bold text-xl text-white pulse-anim" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 6px 20px rgba(239,68,68,0.35);">🎉 Start de Quiz!</button>
+    </div>
+   </div>
+   
+   <!-- QUESTION SCREEN -->
+   <div id="screen-question" class="h-full w-full flex flex-col p-4 relative" style="z-index:1;display:none;">
+    
+    <!-- Top bar: score + progress -->
+    <div class="flex items-center justify-center mb-3">
+     <div class="glass-card rounded-2xl px-5 py-2 text-center">
+      <div class="text-xs font-bold" style="color:#7c3aed;">Vraag</div>
+      <div id="progress-text" class="font-extrabold text-xl" style="color:#6d28d9;">1/18</div>
+     </div>
+    </div>
+    
+    <!-- Progress bar -->
+    <div class="w-full rounded-full h-3 mb-4" style="background:rgba(255,255,255,0.5);">
+     <div id="progress-bar" class="score-bar h-3 rounded-full" style="width:10%;background:linear-gradient(90deg,#f59e0b,#ef4444,#ec4899);"></div>
+    </div>
+    
+    <!-- Question card -->
+    <div class="flex-1 flex items-center justify-center">
+     <div class="glass-card rounded-3xl p-6 max-w-3xl w-full" style="box-shadow:0 8px 32px rgba(0,0,0,0.1);">
+      <div class="flex flex-col md:flex-row gap-5 items-center mb-5">
+       <div id="question-img" class="question-img-container">
+        <span style="font-size:4rem;">🥚</span>
+       </div>
+       <div class="flex-1">
+        <div id="question-category" class="inline-block rounded-full px-4 py-1 text-sm font-bold mb-2" style="background:linear-gradient(135deg,#fde68a,#fbcfe8);color:#92400e;">
+         Categorie
+        </div>
+        <h2 id="question-text" style="font-family:'Fredoka',sans-serif;font-size:1.6rem;font-weight:600;color:#1e1b4b;line-height:1.3;">Vraag komt hier...</h2>
+       </div>
+      </div>
+      <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      
+      <!-- Feedback area -->
+      <div id="feedback" class="text-center mt-4" style="display:none;">
+       <div id="feedback-text" style="font-family:'Fredoka',sans-serif;font-size:1.4rem;font-weight:600;"></div>
+       <div id="feedback-extra" class="text-sm mt-1" style="color:#6b7280;"></div>
+      </div>
+     </div>
+    </div>
+    
+    <!-- Next button -->
+    <div class="text-center mt-3">
+     <button id="btn-next" onclick="nextQuestion()" style="display:none;background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 4px 15px rgba(109,40,217,0.3);" class="px-10 py-3 rounded-2xl text-white font-bold text-lg pop-in">Volgende vraag ➡️</button>
+    </div>
+   </div>
+   
+   <!-- RESULTS SCREEN -->
+   <div id="screen-results" class="h-full w-full flex flex-col items-center justify-center p-6 relative" style="z-index:1;display:none;">
+    <div id="results-content" class="text-center"></div>
+   </div>
+  </div>
+
+  <script>
+  const questions = [
+    {
+      category: "🐰 Traditie",
+      question: "Welk dier verstopt volgens de traditie de paaseieren in de tuin?",
+      options: ["De laarshaas", "De haaspaas", "De paashaas", "De kaashaas"],
+      correct: 2,
+      explanation: "De paashaas! Een gezellige figuur in veel landen! 🐰",
+      imageUrl: "https://images.unsplash.com/photo-1585350740441-f7ca13a60bff?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🍞 Ontbijt",
+      question: "Welk zoet brood met rozijnen, krenten en amandelspijs eten we vaak bij het paasontbijt?",
+      options: ["Een paasstol", "Een paasbrood", "Een loofbrood", "Een rozijnenring"],
+      correct: 0,
+      explanation: "De paasstol! Een heerlijk traditioneel Paasbrood! 🍞",
+      imageUrl: "https://images.unsplash.com/photo-1578500494198-246f612d03b3?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🌿 Huisdecoratie",
+      question: "Hoe noemen we de takken (vaak van de kronkelwilg) die we in huis halen en versieren met kleine eitjes?",
+      options: ["Lentestokken", "Paastakken", "Wilgentakken", "Takbundels"],
+      correct: 1,
+      explanation: "Paastakken! Ze zien er prachtig uit met versierde eitjes! 🌿",
+      imageUrl: "https://images.unsplash.com/photo-1520763185298-1b434c919eba?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🎮 Engels",
+      question: "In veel landen wordt er een spelletje gespeeld waarbij eieren van een heuvel worden gerold. Hoe heet het zoeken naar verstopte eieren in het Engels?",
+      options: ["A spring treasure", "An egg race", "A bunny game", "An Easter egg hunt"],
+      correct: 3,
+      explanation: "An Easter egg hunt! Super populair vooral in Amerika en Engeland! 🥚",
+      imageUrl: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🌱 Seizoen",
+      question: "Welk seizoen begint er altijd in de weken vlak voor of rond Pasen?",
+      options: ["De zomer", "De lente", "De herfst", "De winter"],
+      correct: 1,
+      explanation: "De lente! Pasen valt altijd in het voorjaar! 🌸",
+      imageUrl: "https://images.unsplash.com/photo-1520763185298-1b434c919eba?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🐑 Dieren",
+      question: "Hoe noemen we een jong schaapje dat in de lente wordt geboren?",
+      options: ["Een wolletje", "Een schaapje", "Een velletje", "Een lammetje"],
+      correct: 3,
+      explanation: "Een lammetje! Lief klein wollen beestje! 🐑",
+      imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🦅 Vogelkunde",
+      question: "Welke vogel, die niet kan vliegen, legt de allergrootste eieren ter wereld?",
+      options: ["De emu", "De kiwi", "De struisvogel", "De pinguïn"],
+      correct: 2,
+      explanation: "De struisvogel! Met eieren zo groot als een voetbal! ⚽",
+      imageUrl: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🌼 Bloemen",
+      question: "Wat is de naam van de bekende gele voorjaarsbloem die de vorm van een belletje heeft en vaak rond Pasen bloeit?",
+      options: ["De tulp", "De hyacint", "De krokus", "De narcis"],
+      correct: 3,
+      explanation: "De narcis! Ook wel 'Paaslelie' genoemd! 🌼",
+      imageUrl: "https://images.unsplash.com/photo-1520763185298-1b434c919eba?w=220&h=160&fit=crop"
+    },
+    {
+      category: "📅 Kalender",
+      question: "Op welke dag van de week valt Eerste Paasdag altijd?",
+      options: ["Op een zondag", "Op een maandag", "Op een zaterdag", "Op een vrijdag"],
+      correct: 0,
+      explanation: "Op een zondag! Daarom heet het ook wel 'Eerste Paasdag'! ☀️",
+      imageUrl: "https://images.unsplash.com/photo-1585350740441-f7ca13a60bff?w=220&h=160&fit=crop"
+    },
+    {
+      category: "⛪ Religie",
+      question: "Wat vieren christenen eigenlijk met Pasen?",
+      options: ["De geboorte van Jezus", "De opstanding van Jezus", "Zijn doopsel", "De vlucht naar Egypte"],
+      correct: 1,
+      explanation: "De opstanding van Jezus! Het meest belangrijke moment in het christendom! ✝️",
+      imageUrl: "https://images.unsplash.com/photo-1599599810694-b5ac4dd94b87?w=220&h=160&fit=crop"
+    },
+    {
+      category: "📖 Geschiedenis",
+      question: "Hoe noemen we de vrijdag voor Pasen?",
+      options: ["Zwarte Vrijdag", "Heilige Vrijdag", "Stille Vrijdag", "Goede Vrijdag"],
+      correct: 3,
+      explanation: "Goede Vrijdag! De dag waarop Jezus is gekruisigd! 🕯️",
+      imageUrl: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=220&h=160&fit=crop"
+    },
+    {
+      category: "⏰ Tijd",
+      question: "Na Pasen duurt het nog even voordat we Pinksteren vieren. Hoeveel dagen zitten er tussen Pasen en Pinksteren?",
+      options: ["40 dagen", "60 dagen", "50 dagen", "30 dagen"],
+      correct: 2,
+      explanation: "50 dagen! Dus ongeveer 7 weken later! 📅",
+      imageUrl: "https://images.unsplash.com/photo-1585350740441-f7ca13a60bff?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🍫 Chocolade",
+      question: "Van welk soort chocolade worden de meeste paaseitjes gemaakt: puur, melk of wit?",
+      options: ["Puurchocolade", "Witte chocolade", "Donkere chocolade", "Melkchocolade"],
+      correct: 3,
+      explanation: "Melkchocolade! Het meest populair en lekkerder voor kinderen! 🍫",
+      imageUrl: "https://images.unsplash.com/photo-1599599810694-b5ac4dd94b87?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🦘 Australië",
+      question: "In Australië hebben ze geen paashaas, maar een ander buideldier. Welk dier is dat? (Hint: lijkt op een konijn)",
+      options: ["De paaskangoeroe", "De paasbilby", "De paaskoala", "De paasemoe"],
+      correct: 1,
+      explanation: "De paasbilby! Ook wel 'Bilby' genoemd, omdat konijnen geen inheemse dieren zijn! 🦘",
+      imageUrl: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🎨 Verven",
+      question: "Je eieren verven met natuurlijke spullen kan ook! Welke kleur krijgt je ei als je het kookt met de schillen van rode uien?",
+      options: ["Geel", "Groen", "Rood/bruin of donkerpaars", "Oranje"],
+      correct: 2,
+      explanation: "Rood/bruin of donkerpaars! Super mooie natuurlijke kleur! 🌈",
+      imageUrl: "https://images.unsplash.com/photo-1578500494198-246f612d03b3?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🌍 Landen",
+      question: "In welk land spelen kinderen op Paasmaandag met waterpistolen?",
+      options: ["Frankrijk", "Nederland", "Polen", "Duitsland"],
+      correct: 2,
+      explanation: "Polen! Een natte en grappige traditie! 💦",
+      imageUrl: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🎯 Sport",
+      question: "In Engeland laten ze gekookte eieren van een heuvel rollen. Hoe heet dit spelletje?",
+      options: ["Egg rolling", "Egg racing", "Egg bouncing", "Egg sliding"],
+      correct: 0,
+      explanation: "Egg rolling! Een oude Britse Paas-traditie! 🥚",
+      imageUrl: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=220&h=160&fit=crop"
+    },
+    {
+      category: "🐣 Weetjes",
+      question: "Hoeveel chocolade paaseieren worden er wereldwijd per jaar gemaakt?",
+      options: ["500 miljoen", "1 miljard", "100 miljoen", "2 miljard"],
+      correct: 1,
+      explanation: "1 miljard! Dat is 1 voor bijna elke persoon op aarde! 🌍",
+      imageUrl: "https://images.unsplash.com/photo-1599599810694-b5ac4dd94b87?w=220&h=160&fit=crop"
+    }
+  ];
+
+  const optionLetters = ["A", "B", "C", "D"];
+  const optionColors = [
+    { bg: "#fef3c7", border: "#f59e0b", text: "#92400e", hoverBg: "#fde68a" },
+    { bg: "#fce7f3", border: "#ec4899", text: "#9d174d", hoverBg: "#fbcfe8" },
+    { bg: "#e0e7ff", border: "#6366f1", text: "#3730a3", hoverBg: "#c7d2fe" },
+    { bg: "#d1fae5", border: "#10b981", text: "#065f46", hoverBg: "#a7f3d0" }
+  ];
+
+  let currentQuestion = 0;
+  let totalCorrect = 0;
+  let answered = false;
+
+  const defaultConfig = {
+    quiz_title: "Paasquiz Groep 7"
+  };
+
+  function applyConfig(config) {
+    const c = { ...defaultConfig, ...config };
+    const titleEl = document.getElementById('main-title');
+    if (titleEl) titleEl.textContent = c.quiz_title;
+  }
+
+  // Safety check to ensure it also runs locally without SDK
+  if (window.elementSdk) {
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        applyConfig(config);
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ["quiz_title", config.quiz_title || defaultConfig.quiz_title]
+      ])
+    });
+  }
+
+  function startQuiz() {
+    document.getElementById('screen-title').style.display = 'none';
+    document.getElementById('screen-question').style.display = 'flex';
+    document.getElementById('screen-results').style.display = 'none';
+
+    currentQuestion = 0;
+    totalCorrect = 0;
+    answered = false;
+
+    showQuestion();
+  }
+
+  function showQuestion() {
+    answered = false;
+    const q = questions[currentQuestion];
+
+    document.getElementById('progress-text').textContent = `${currentQuestion + 1}/${questions.length}`;
+    document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+    document.getElementById('question-category').textContent = q.category;
+    document.getElementById('question-text').textContent = q.question;
+
+    const imgContainer = document.getElementById('question-img');
+    imgContainer.innerHTML = `<img src="${q.imageUrl}" alt="Vraag afbeelding" loading="lazy" style="width:100%;height:100%;object-fit:cover;" onerror="console.error('Image failed to load:', this.src); this.parentElement.innerHTML='🥚'; this.parentElement.style.fontSize='5rem'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center';"/>`;
+
+    const grid = document.getElementById('options-grid');
+    grid.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const c = optionColors[i];
+      const btn = document.createElement('button');
+      btn.className = 'option-btn rounded-2xl p-4 flex items-center gap-3 text-left font-bold text-lg border-3';
+      btn.style.cssText = `background:${c.bg};border:3px solid ${c.border};color:${c.text};opacity:0;animation:slideUp 0.4s ease-out ${i * 0.1}s forwards;`;
+      btn.innerHTML = `
+        <span class="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-white" style="background:${c.border};">${optionLetters[i]}</span>
+        <span>${opt}</span>
+      `;
+      btn.onclick = () => selectAnswer(i, btn);
+      grid.appendChild(btn);
+    });
+
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('btn-next').style.display = 'none';
+  }
+
+  function selectAnswer(index, btnEl) {
+    if (answered) return;
+    answered = true;
+    const q = questions[currentQuestion];
+    const isCorrect = index === q.correct;
+    const allBtns = document.querySelectorAll('.option-btn');
+
+    allBtns.forEach((btn, i) => {
+      btn.style.pointerEvents = 'none';
+      if (i === q.correct) {
+        btn.classList.add('correct');
+      } else if (i === index && !isCorrect) {
+        btn.classList.add('wrong');
+      } else {
+        btn.style.opacity = '0.4';
+      }
+    });
+
+    if (isCorrect) {
+      totalCorrect++;
+    }
+
+    const fb = document.getElementById('feedback');
+    const fbText = document.getElementById('feedback-text');
+    const fbExtra = document.getElementById('feedback-extra');
+    fb.style.display = 'block';
+
+    if (isCorrect) {
+      fbText.innerHTML = `✅ Goed! +1 punt!`;
+      fbText.style.color = '#16a34a';
+      createMiniConfetti();
+    } else {
+      fbText.innerHTML = `❌ Helaas! Het goede antwoord was: <strong>${q.options[q.correct]}</strong>`;
+      fbText.style.color = '#dc2626';
+    }
+    fbExtra.textContent = q.explanation;
+
+    const nextBtn = document.getElementById('btn-next');
+    nextBtn.style.display = 'inline-block';
+    nextBtn.textContent = currentQuestion < questions.length - 1 ? 'Volgende vraag ➡️' : '🏆 Bekijk de uitslag!';
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion >= questions.length) {
+      showResults();
+    } else {
+      showQuestion();
+    }
+  }
+
+  function showResults() {
+    document.getElementById('screen-question').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'flex';
+
+    const percentage = Math.round((totalCorrect / questions.length) * 100);
+    let resultEmoji = '🥚';
+    let resultMessage = 'Goed geprobeerd!';
+
+    if (percentage === 100) {
+      resultEmoji = '🏆👑';
+      resultMessage = 'Perfect! 100% correct!';
+    } else if (percentage >= 80) {
+      resultEmoji = '🏆';
+      resultMessage = 'Fantastisch!';
+    } else if (percentage >= 60) {
+      resultEmoji = '👏';
+      resultMessage = 'Prima gedaan!';
+    }
+
+    const content = document.getElementById('results-content');
+    content.innerHTML = `
+      <div class="bounce-in">
+        <div style="font-size:5rem;margin-bottom:1rem;">${resultEmoji}</div>
+        <h1 style="font-family:'Fredoka',sans-serif;font-size:3.5rem;font-weight:700;line-height:1.1;" class="gradient-text mb-4">${resultMessage}</h1>
+      </div>
+      <div class="slide-up glass-card rounded-3xl p-8 inline-block" style="animation-delay:0.3s;min-width:320px;">
+        <div class="text-center mb-6">
+          <div class="font-extrabold text-5xl mb-2" style="color:#d97706;">${totalCorrect}/${questions.length}</div>
+          <div class="text-lg font-bold" style="color:#6b7280;">vragen goed beantwoord</div>
+          <div class="text-sm mt-2" style="color:#9ca3af;">Dat is ${percentage}%! 🎉</div>
+        </div>
+        <button onclick="resetQuiz()" class="px-10 py-4 rounded-2xl text-white font-bold text-lg pulse-anim w-full" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 6px 20px rgba(239,68,68,0.35);">
+          🔄 Opnieuw spelen!
+        </button>
+      </div>
+    `;
+
+    createConfetti();
+  }
+
+  function resetQuiz() {
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-title').style.display = 'flex';
+  }
+
+  function createMiniConfetti() {
+    const emojis = ['🌟', '⭐', '✨', '🎉'];
+    const fb = document.getElementById('feedback');
+    for (let i = 0; i < 6; i++) {
+      const span = document.createElement('span');
+      span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      span.style.cssText = `position:absolute;font-size:1.5rem;pointer-events:none;animation:confettiFall 1s ease-out ${i*0.1}s forwards;left:${30+Math.random()*40}%;top:0;`;
+      fb.style.position = 'relative';
+      fb.appendChild(span);
+      setTimeout(() => span.remove(), 1200);
+    }
+  }
+
+  function createConfetti() {
+    const emojis = ['🥚','🐣','🌷','🌼','⭐','🎉','🐰','✨','🦋','🌸'];
+    const app = document.getElementById('app');
+    for (let i = 0; i < 30; i++) {
+      const span = document.createElement('span');
+      span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      span.style.cssText = `position:fixed;font-size:${1.5+Math.random()*2}rem;pointer-events:none;z-index:50;left:${Math.random()*100}%;top:-20px;animation:confettiFall ${2+Math.random()*3}s ease-out ${Math.random()*2}s forwards;`;
+      app.appendChild(span);
+      setTimeout(() => span.remove(), 5000);
+    }
+  }
+
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+  </script>
+</body>
+</html>
